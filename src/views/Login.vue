@@ -37,6 +37,9 @@ import { reactive, ref } from 'vue'
 import { ElMessage, ElLoading } from 'element-plus'
 import authService from '@/services/authService'
 import router from '@/router'
+import { useAuth } from '@/composables/useAuth'
+
+const { login } = useAuth()
 
 const loginFormRef = ref()
 const loginForm = reactive({
@@ -63,22 +66,20 @@ const handleLogin = () => {
 
     try {
       const response = await authService.auth(loginForm)
-      if (response && response.token) {
-        localStorage.setItem('token', response.token)
-        localStorage.setItem('userId', response.userId)
+      if (response?.token) {
+        login(response.token, response.userId)
         ElMessage.success('Добро пожаловать!')
         router.push('/')
       } else {
         ElMessage.error('Неверный логин или пароль')
       }
     } catch (err) {
-      ElMessage.error('Неверный логин или пароль')
+      ElMessage.error('Ошибка входа')
       console.error(err)
     } finally {
       loading.close()
     }
   })
-
 }
 </script>
 

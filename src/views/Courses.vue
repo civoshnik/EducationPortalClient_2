@@ -82,7 +82,7 @@ import { ElLoading, ElMessage } from 'element-plus'
 import type CourseEntity from '@/interfaces/course'
 import type MyCourse from '@/interfaces/myCourse'
 
-const levels = ['Лёгкий', 'Средний', 'Тяжёлый']
+const levels = ['Начальный', 'Средний', 'Продвинутый']
 const courses = ref<CourseEntity[]>([])
 const myCourse = ref<MyCourse | null>(null)
 

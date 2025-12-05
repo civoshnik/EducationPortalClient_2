@@ -94,18 +94,29 @@ const courses = ref([
 
 onMounted(async () => {
   const loading = ElLoading.service({
-    lock: true,
-    text: 'Загрузка...',
-    background: 'rgba(0, 0, 0, 0.7)',
-  })
+      lock: true,
+      text: 'Загрузка...',
+      background: 'rgba(0, 0, 0, 0.7)',
+    })
   const userId = localStorage.getItem('userId')
+
   if (userId) {
-    const user = await authService.getUser(userId)
-    userName.value = user.firstName
+    try {
+      const user = await authService.getUser(userId)
+      if (user) {
+        userName.value = user.firstName
+      } else {
+        localStorage.removeItem('userId')
+        localStorage.removeItem('token')
+      }
+    } catch {
+      localStorage.removeItem('userId')
+      localStorage.removeItem('token')
+    }
   }
-  if (videoEl.value) {
-    videoEl.value.volume = 0.1
-  }
+
+  if (videoEl.value) videoEl.value.volume = 0.1
+  loading.close()
 
   const observer = new IntersectionObserver(
     (entries) => {
@@ -121,6 +132,7 @@ onMounted(async () => {
   document.querySelectorAll('.fade-in').forEach((el) => observer.observe(el))
   loading.close()
 })
+
   function ToCourses() {
     router.push("/user-courses")
   }

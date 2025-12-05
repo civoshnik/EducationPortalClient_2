@@ -24,23 +24,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import { useAuth } from '@/composables/useAuth'
 
 const router = useRouter()
-const isAuth = ref(false)
-
-const updateAuth = () => {
-  isAuth.value = !!localStorage.getItem('token')
-}
-
-onMounted(async () => {
-  await updateAuth
-})
+const { isAuth, logout } = useAuth()
 
 function goProtected(path: string) {
-  updateAuth()
   if (!isAuth.value) {
     ElMessage.error('Сначала войдите в аккаунт!')
     router.push('/login')
@@ -50,11 +41,7 @@ function goProtected(path: string) {
 }
 
 function handleLogout() {
-  updateAuth()
-  if (!isAuth.value) return
-  localStorage.removeItem('token')
-  localStorage.removeItem('userId')
-  updateAuth()
+  logout()
   router.push('/login')
 }
 </script>
